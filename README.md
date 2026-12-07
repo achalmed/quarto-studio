@@ -57,6 +57,8 @@ invoca como procesos, nunca importa su código. Depende de `core/` (raíz y logg
 `backend/script_metadata_manager/excel_databases/quarto_metadata.xlsx`, versionado a propósito como mesa
 de trabajo: la verdad de cada post sigue siendo su `index.qmd`.
 
+Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
+
 ## Contrato con el hub
 
 Lo que cada herramienta escribe fuera de este repo. Este repo es el proveedor: `web` enlaza aquí
