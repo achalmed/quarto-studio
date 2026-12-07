@@ -77,7 +77,7 @@ lanza la GUI, `studio/README.md`.
   los regenera su herramienta.
 - **Español con tildes** en código, mensajes, comentarios y docs; nada del despacho en este repo.
 - **Un solo camino de instalación documentado**: el `.venv` del repo con `pip install -r requirements.txt`
-  (`studio/README.md`); `install.sh` (conda) del metadata manager es alternativa.
+  (`studio/README.md`); `install.sh` (crea el `.venv` del repositorio) del metadata manager es alternativa.
 
 ## Cómo se verifica un cambio
 

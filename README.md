@@ -167,5 +167,5 @@ solo lo que no cabe en una puerta.
 - **El asistente de posts es interactivo** (`07-post-creator.sh`, unas 50 preguntas): no se automatiza; la
   GUI lo sustituye con `post_service.py`, que genera el mismo `index.qmd`.
 - **Un solo camino de instalación documentado**: `pip install -r requirements.txt`;
-  `backend/script_metadata_manager/install.sh` (con conda) es una alternativa, no un requisito.
+  `backend/script_metadata_manager/install.sh` (crea el `.venv` del repositorio) es una alternativa, no un requisito.
 - Licencia MIT (`LICENSE`); el contenido de los blogs es del autor y vive en sus repos.

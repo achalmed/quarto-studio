@@ -81,123 +81,44 @@ else
 fi
 
 ################################################################################
-# DETECTAR GESTOR DE PAQUETES
+# ENTORNO DEL REPOSITORIO
+################################################################################
+#  El entorno es el `.venv` del repositorio sobre /usr/bin/python3 (normativa 5.6).
+#  Antes este instalador ofrecía conda (entorno `metadata_manager`, Python 3.9) o pip
+#  global con --break-system-packages: lo primero murió con la distribución Anaconda
+#  (2026-12-07) y lo segundo nunca debió estar.
 ################################################################################
 
-print_step "Detectando gestor de paquetes..."
+print_step "Buscando la raíz del repositorio..."
 
-CONDA_AVAILABLE=false
-PIP_AVAILABLE=false
-
-if command -v conda &> /dev/null; then
-    CONDA_VERSION=$(conda --version | cut -d' ' -f2)
-    print_success "Conda encontrado: $CONDA_VERSION"
-    CONDA_AVAILABLE=true
-fi
-
-if command -v pip3 &> /dev/null || command -v pip &> /dev/null; then
-    PIP_CMD=$(command -v pip3 || command -v pip)
-    PIP_VERSION=$($PIP_CMD --version | cut -d' ' -f2)
-    print_success "pip encontrado: $PIP_VERSION"
-    PIP_AVAILABLE=true
-fi
-
-if [ "$CONDA_AVAILABLE" = false ] && [ "$PIP_AVAILABLE" = false ]; then
-    print_error "No se encontró conda ni pip"
+RAIZ_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$RAIZ_REPO" ] || [ ! -f "$RAIZ_REPO/requirements.txt" ]; then
+    print_error "No se encontró la raíz del repositorio ni su requirements.txt"
     exit 1
 fi
+print_success "Repositorio: $RAIZ_REPO"
 
-################################################################################
-# SELECCIONAR MÉTODO
-################################################################################
+VENV="$RAIZ_REPO/.venv"
 
-print_header "📦 MÉTODO DE INSTALACIÓN"
-echo ""
-
-OPTION_NUM=1
-
-if [ "$CONDA_AVAILABLE" = true ]; then
-    echo -e "${GREEN}${OPTION_NUM})${NC} Instalar con Conda (Recomendado)"
-    echo -e "   ✅ Entorno aislado"
-    echo -e "   ✅ Fácil de gestionar"
-    echo ""
-    CONDA_OPTION=$OPTION_NUM
-    OPTION_NUM=$((OPTION_NUM + 1))
-fi
-
-if [ "$PIP_AVAILABLE" = true ]; then
-    echo -e "${YELLOW}${OPTION_NUM})${NC} Instalar con pip"
-    echo -e "   ⚠️  Sistema global"
-    echo ""
-    PIP_OPTION=$OPTION_NUM
-    OPTION_NUM=$((OPTION_NUM + 1))
-fi
-
-echo -e "${BLUE}${OPTION_NUM})${NC} Salir"
-echo ""
-
-read -p "Selecciona: " INSTALL_METHOD
-
-################################################################################
-# INSTALAR
-################################################################################
-
-if [ "$CONDA_AVAILABLE" = true ] && [ "$INSTALL_METHOD" = "$CONDA_OPTION" ]; then
-    print_header "🐍 INSTALACIÓN CON CONDA"
-    
-    if conda env list | grep -q "metadata_manager"; then
-        print_warning "Entorno 'metadata_manager' existe"
-        read -p "¿Recrear? (s/N): " RECREATE
-        
-        if [ "$RECREATE" = "s" ] || [ "$RECREATE" = "S" ]; then
-            print_step "Eliminando entorno..."
-            conda env remove -n metadata_manager -y
-            print_success "Eliminado"
-        fi
-    fi
-    
-    if ! conda env list | grep -q "metadata_manager"; then
-        print_step "Creando entorno..."
-        conda create -n metadata_manager python=3.9 -y
-        print_success "Entorno creado"
-    fi
-    
-    print_step "Instalando dependencias..."
-    eval "$(conda shell.bash hook)"
-    conda activate metadata_manager
-    conda install pandas openpyxl pyyaml -y
-    
-    print_success "Dependencias instaladas"
-    
-    python -c "import pandas, openpyxl, yaml; print('OK')" && \
-        print_success "Verificación exitosa"
-    
-    INSTALL_SUCCESS=true
-    USING_CONDA=true
-
-elif [ "$PIP_AVAILABLE" = true ] && [ "$INSTALL_METHOD" = "$PIP_OPTION" ]; then
-    print_header "📦 INSTALACIÓN CON PIP"
-    
-    print_step "Instalando dependencias..."
-    
-    if $PIP_CMD install pandas openpyxl pyyaml 2>/dev/null; then
-        print_success "Instalado"
-    else
-        print_warning "Usando --break-system-packages..."
-        $PIP_CMD install pandas openpyxl pyyaml --break-system-packages
-        print_success "Instalado"
-    fi
-    
-    python3 -c "import pandas, openpyxl, yaml; print('OK')" && \
-        print_success "Verificación exitosa"
-    
-    INSTALL_SUCCESS=true
-    USING_CONDA=false
-
+if [ ! -x "$VENV/bin/python" ]; then
+    print_step "Creando $VENV sobre /usr/bin/python3..."
+    /usr/bin/python3 -m venv "$VENV" || { print_error "No se pudo crear el entorno"; exit 1; }
+    print_success "Entorno creado"
 else
-    print_info "Instalación cancelada"
-    exit 0
+    print_success "Entorno existente: $("$VENV/bin/python" -V)"
 fi
+
+print_step "Instalando dependencias desde requirements.txt..."
+"$VENV/bin/pip" install --quiet --upgrade pip
+"$VENV/bin/pip" install --quiet -r "$RAIZ_REPO/requirements.txt" \
+    || { print_error "Falló la instalación de dependencias"; exit 1; }
+print_success "Dependencias instaladas"
+
+"$VENV/bin/python" -c "import pandas, openpyxl, yaml" \
+    && print_success "Verificación exitosa: pandas, openpyxl y yaml importan" \
+    || { print_error "La verificación falló"; exit 1; }
+
+INSTALL_SUCCESS=true
 
 ################################################################################
 # CONFIGURAR
@@ -207,7 +128,7 @@ print_header "🔐 PERMISOS"
 
 print_step "Configurando permisos..."
 
-[ -f "quarto_metadata_manager.py" ] && chmod +x quarto_metadata_manager.py && print_success "Script principal"
+[ -f "main.py" ] && chmod +x main.py && print_success "Script principal"
 [ -f "quick_start.sh" ] && chmod +x quick_start.sh && print_success "Quick start"
 
 print_header "📁 DIRECTORIOS"
@@ -227,11 +148,7 @@ if [ ! -f "metadata_config.yml" ]; then
         if [ -n "$BASE_PATH" ]; then
             print_step "Creando configuración..."
             
-            if [ "$USING_CONDA" = true ]; then
-                conda activate metadata_manager
-            fi
-            
-            python3 quarto_metadata_manager.py create-config "$BASE_PATH"
+            "$VENV/bin/python" main.py create-config "$BASE_PATH"
             print_success "metadata_config.yml creado"
         fi
     fi
@@ -248,12 +165,10 @@ echo ""
 print_success "Sistema listo para usar"
 echo ""
 
-if [ "$USING_CONDA" = true ]; then
-    print_info "ACTIVAR ENTORNO ANTES DE USAR:"
-    echo ""
-    echo -e "  ${GREEN}conda activate metadata_manager${NC}"
-    echo ""
-fi
+print_info "EL ENTORNO DEL REPOSITORIO ES EL INTÉRPRETE:"
+echo ""
+echo -e "  ${GREEN}$VENV/bin/python main.py --help${NC}"
+echo ""
 
 print_header "📚 PRÓXIMOS PASOS"
 echo ""
@@ -261,10 +176,7 @@ echo "1️⃣  Editar configuración:"
 echo "   nano metadata_config.yml"
 echo ""
 echo "2️⃣  Crear base de datos:"
-if [ "$USING_CONDA" = true ]; then
-    echo "   conda activate metadata_manager"
-fi
-echo "   python quarto_metadata_manager.py create-template ~/Documents/publicaciones \\"
+echo "   $VENV/bin/python main.py create-template <ruta de publicaciones> \\"
 echo "       --config metadata_config.yml"
 echo ""
 echo "3️⃣  Usar interfaz rápida:"
