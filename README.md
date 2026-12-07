@@ -2,7 +2,7 @@
 tipo: readme
 estado: activo
 ---
-# quarto-studio/ — herramientas de la familia de blogs Quarto y su GUI, Quarto Studio (repo scripts_for_quarto)
+# quarto-studio/ — herramientas de la familia de blogs Quarto y su GUI, Quarto Studio (repo quarto-studio)
 
 <!-- suite:inicio -->
 **Suite `quarto_studio`** · objetivo *publicacion* · estado *activo* · python · interfaz gui
@@ -45,7 +45,7 @@ a la vez desde un Excel, normalizar etiquetas y fechas, reparar bloques YAML, ge
 mantener un índice por año en el vault y renderizar o publicar los doce sitios desde un solo menú.
 
 Dos nombres para una sola cosa: la carpeta es `quarto-studio` y el remoto en GitHub se llama
-`scripts_for_quarto`. La aplicación de escritorio que las envuelve, **Quarto Studio** (suite `quarto_studio`), vive
+`quarto-studio`. La aplicación de escritorio que las envuelve, **Quarto Studio** (suite `quarto_studio`), vive
 en este mismo repo, en `studio/` (de la ola 4 al 2026-10-27 estuvo en el repo `gui-suites`), y encuentra estas
 herramientas en `backend/`; lo común de los studios (`gui_comun`) lo importa de `core/py-common/`.
 
