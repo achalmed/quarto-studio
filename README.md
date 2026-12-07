@@ -57,6 +57,14 @@ invoca como procesos, nunca importa su código. Depende de `core/` (raíz y logg
 `backend/script_metadata_manager/excel_databases/quarto_metadata.xlsx`, versionado a propósito como mesa
 de trabajo: la verdad de cada post sigue siendo su `index.qmd`.
 
+![Quarto Studio, vista Escribir (Lliphi Oscuro): el árbol de los sitios, el `index.qmd` de un post de muestra y su vista previa renderizada](docs/figuras/quarto-studio-oscuro.png)
+
+![Metadatos: el Excel frente a los documentos, entrada por entrada, y el campo que difiere resaltado](docs/figuras/quarto-studio-metadatos.png)
+
+![Publicación: las cuatro comprobaciones de que el destino es el del sitio, el estado de construcción y lo que se publicará](docs/figuras/quarto-studio-publicacion.png)
+
+![Herramientas: el estado de los cuatro sitios y, a la derecha, qué hace la operación elegida y la orden exacta que correrá al aplicar](docs/figuras/quarto-studio-herramientas.png)
+
 Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
 
 ## Contrato con el hub
